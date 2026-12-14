@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <iostream>
 #include <iterator>
+#include <utility>
 
 class ForwardList {
 
@@ -26,21 +27,21 @@ private:
         explicit ForwardListIterator(Node* position) : position_(position) {
         }
 
-        ForwardListIterator& operator++() {  // prefix
+        ForwardListIterator& operator++() {  
             if (position_ != nullptr) {
                 position_ = position_->next_;
             }
             return *this;
         }
 
-        ForwardListIterator operator++(int) {  // postfix
+        ForwardListIterator operator++(int) {  
             ForwardListIterator retval = *this;
             ++(*this);
             return retval;
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -56,15 +57,58 @@ private:
         }
 
     private:
+        friend class ForwardList;
         Node* position_;
+    };
+
+    class ConstForwardListIterator {
+    public:
+        using iterator_category = std::forward_iterator_tag;
+        using difference_type = std::ptrdiff_t;
+        using value_type = int32_t;
+        using pointer = const int32_t*;  
+        using reference = const int32_t&; 
+
+        explicit ConstForwardListIterator(const Node* position) : position_(position) {}
+
+        ConstForwardListIterator& operator++() {          
+            if (position_ != nullptr) {
+                position_ = position_->next_;
+            }
+            return *this;
+        }
+
+        ConstForwardListIterator operator++(int) {        
+            ConstForwardListIterator retval = *this;
+            ++(*this);
+            return retval;
+        }
+
+        bool operator==(const ConstForwardListIterator& other) const {
+            return position_ == other.position_;
+        }
+
+        bool operator!=(const ConstForwardListIterator& other) const {
+            return !(*this == other);
+        }
+
+        reference operator*() const {
+            return position_->value_;
+        }
+
+        pointer operator->() const {                     
+            return &position_->value_;
+        }
+
+    private:
+        friend class ForwardList;
+        const Node* position_;                            
     };
 
 public:
     // aliases
-    // TODO: think about ConstIterator
-    // (is it exactly ForwardListIterator?)
     using Iterator = ForwardListIterator;
-    using ConstIterator = ForwardListIterator;
+    using ConstIterator = ConstForwardListIterator;
 
     // iterator methods
 
@@ -88,6 +132,7 @@ public:
     ConstIterator cbefore_begin() const;
 
     // other methods
+
 
     // default constructor
     ForwardList();
@@ -148,5 +193,9 @@ public:
                      ConstIterator /*last*/);
 
 private:
-    // your code goes here
+    Node before_head_{2026};
+    Node* head_ = nullptr;
+    size_t size_ = 0;
+    
+    void SetHead(Node* new_head);
 };
